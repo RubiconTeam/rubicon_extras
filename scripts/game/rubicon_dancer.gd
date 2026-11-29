@@ -19,8 +19,6 @@ enum BumpTime {
 		notify_property_list_changed()
 		update_configuration_warnings()
 
-@export var enabled: bool = true
-
 @export var dance_every: BumpTime = BumpTime.MEASURE:
 	set(value):
 		dance_every = value
@@ -29,6 +27,7 @@ enum BumpTime {
 @export_range(1, 128) var dance_interval: int = 1
 
 @export_group("Animation", "dancing_")
+@export_custom(PROPERTY_HINT_GROUP_ENABLE, "") var dancing_should_dance: bool = true
 @export var dancing_force_dance:bool = true
 @export var dancing_animations:Array[StringName] = []:
 	set(value):
@@ -95,7 +94,7 @@ func set_dance_time(new_bump_time: BumpTime):
 				_level.clock.measure_change.connect(dance)
 
 func dance() -> void:
-	if not enabled or dancing_animations.is_empty():
+	if not dancing_should_dance or dancing_animations.is_empty():
 		return
 	var cur_time: int = floorf(get_cur_time_value())
 	if cur_time % dance_interval != 0:
