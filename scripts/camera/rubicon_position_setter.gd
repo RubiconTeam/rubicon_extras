@@ -18,19 +18,19 @@ class_name RubiconPositionSetter extends Node
 		point_map = value
 		notify_property_list_changed()
 
-@export_storage var _current_point : StringName:
+@export var current_point : StringName:
 	set(value):
-		if value == _current_point or not point_map.has(value) or point_map[value] == null:
+		if value == current_point or not point_map.has(value) or point_map[value] == null:
 			return
 
 			if value == null and not point_map.values()[0] == null:
 				value = point_map.values()[0]
 
-		_current_point = value
+		current_point = value
 		set_process_internal(true)
 		notify_property_list_changed()
 
-		var target : Node = point_map[_current_point]
+		var target : Node = point_map[current_point]
 		if is_attached_to_2d_camera():
 			if position_enabled:
 				if use_target_values and _camera_2d is RubiconInterpolatedCamera2D:
@@ -58,40 +58,21 @@ class_name RubiconPositionSetter extends Node
 
 ## Use the [member position_interpolate_target] and [member rotation_interpolate_target] from [RubiconInterpolatedCamera2D] or [RubiconInterpolatedCamera3D].[br][br]
 ## This variable will only show up in case the parent camera is one of the two.
-@export_storage var use_target_values: bool = true
+@export var use_target_values: bool = true
 
-func _get_property_list() -> Array[Dictionary]:
-	var properties : Array[Dictionary] = []
+func _validate_property(property: Dictionary) -> void:
+	var attached: bool = is_attached_to_2d_camera() or is_attached_to_3d_camera()
+	if property.name == &"use_target_values":
+		var is_interpolated_camera: bool = _camera_2d is RubiconInterpolatedCamera2D or _camera_3d is RubiconInterpolatedCamera3D
+		property.usage = PROPERTY_USAGE_STORAGE if !is_interpolated_camera or !attached else PROPERTY_USAGE_DEFAULT
 	
-	var is_interpolated_camera: bool = (is_attached_to_2d_camera() and _camera_2d is RubiconInterpolatedCamera2D) or (is_attached_to_3d_camera() and _camera_3d is RubiconInterpolatedCamera3D)
-	
-	if is_interpolated_camera:
-			properties.append({
-			name = &"use_target_values",
-			type = TYPE_BOOL,
-			usage = PROPERTY_USAGE_DEFAULT
-		})
-	
-	var points : PackedStringArray = []
-	for point:StringName in point_map.keys():
-		if point_map[point] == null:
-			continue
+	if property.name == &"current_point":
+		if !attached:
+			property.usage = PROPERTY_USAGE_STORAGE
+			return
 		
-		points.append(point)
-	
-	if points.is_empty():
-		return []
-	
-	properties.append({
-		name = &"current_point",
-		hint = PROPERTY_HINT_ENUM,
-		type = TYPE_STRING_NAME,
-		usage = PROPERTY_USAGE_EDITOR,
-		hint_string = ",".join(points),
-	})
-
-	
-	return properties
+		property.hint = PROPERTY_HINT_ENUM
+		property.hint_string = ",".join(point_map.keys())
 
 var _camera_2d : Camera2D
 var _camera_3d : Camera3D
@@ -117,10 +98,10 @@ func _notification(what: int) -> void:
 			if not position_follow and not rotation_follow:
 				return
 
-			if not point_map.has(_current_point) or point_map[_current_point] == null:
+			if not point_map.has(current_point) or point_map[current_point] == null:
 				return
 
-			var target : Node = point_map[_current_point]
+			var target : Node = point_map[current_point]
 			if position_follow:
 				if is_attached_to_2d_camera():
 					_camera_2d.position_interpolate_target = _get_2d_global_position(target)
@@ -162,16 +143,3 @@ func _get_node_2d_position(node : Node) -> Vector2:
 		return Vector2.ZERO
 	
 	return node.position
-
-func _get(property: StringName) -> Variant:
-	if property == &"current_point":
-		return _current_point
-
-	return null
-
-func _set(property: StringName, value: Variant) -> bool:
-	if property == &"current_point":
-		_current_point = value
-		return true
-
-	return false
