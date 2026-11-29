@@ -30,24 +30,26 @@ enum BumpTime {
 
 @export_group("Animation", "dancing_")
 @export var dancing_force_dance:bool = true
-@export_storage var _dancing_animations:Array[StringName] = []:
+@export var dancing_animations:Array[StringName] = []:
 	set(value):
-		if value == _dancing_animations:
+		if value == dancing_animations:
 			return
 
-		_dancing_animations = value
-		_dance_anim_size = _dancing_animations.size()
+		dancing_animations = value
+		_dance_anim_size = dancing_animations.size()
 		_dance_anim_index = 0
 
 @export var dancing_retain_animation_queue: bool = false
 
+const no_animation_name: StringName = &"[NONE]"
+
 var anim_player_list:PackedStringArray:
 	get():
 		if animation_player != null:
-			var anims:PackedStringArray = [&"None"]
+			var anims:PackedStringArray = [no_animation_name]
 			anims.append_array(animation_player.get_animation_list())
 			return anims
-		return [&"None"]
+		return [no_animation_name]
 
 var _dance_measure_step: float = 0.5
 var _dance_step_offset: int = 0
@@ -93,14 +95,14 @@ func set_dance_time(new_bump_time: BumpTime):
 				_level.clock.measure_change.connect(dance)
 
 func dance() -> void:
-	if not enabled or _dancing_animations.is_empty():
+	if not enabled or dancing_animations.is_empty():
 		return
 	var cur_time: int = floorf(get_cur_time_value())
 	if cur_time % dance_interval != 0:
 		return
 
-	var anim:StringName = _dancing_animations[_dance_anim_index]
-	if !anim.is_empty() and anim != &"None":
+	var anim:StringName = dancing_animations[_dance_anim_index]
+	if !anim.is_empty() and anim != no_animation_name:
 		play(anim, true)
 
 	_dance_anim_index = wrapi(_dance_anim_index + 1, 0, _dance_anim_size)
@@ -131,27 +133,10 @@ func get_cur_time_value() -> float:
 			return _level.clock.time_step
 	return _level.clock.time_measure
 
-func _get_property_list() -> Array[Dictionary]:
-	var properties: Array[Dictionary] = []
-	
-	if animation_player != null:
-		properties.append({
-				name = &"dancing_animations",
-				type = TYPE_ARRAY,
-				usage = PROPERTY_USAGE_DEFAULT,
-				hint = PROPERTY_HINT_TYPE_STRING,
-				hint_string = "%d/%d:%s" % [TYPE_STRING_NAME, PROPERTY_HINT_ENUM, ",".join(anim_player_list)],
-			})
-	
-	return properties
-
-func _get(property: StringName) -> Variant:
-	if property == &"dancing_animations":
-		return _dancing_animations
-	return null
-
-func _set(property: StringName, value: Variant) -> bool:
-	if property == &"dancing_animations":
-		_dancing_animations = value
-		return true
-	return false
+func _validate_property(property: Dictionary) -> void:
+	if property.name == &"dancing_animations":
+		if animation_player != null:
+			property.usage = PROPERTY_USAGE_DEFAULT
+			property.hint_string = "%d/%d:%s" % [TYPE_STRING_NAME, PROPERTY_HINT_ENUM, ",".join(anim_player_list)]
+		else:
+			property.usage = PROPERTY_USAGE_STORAGE
