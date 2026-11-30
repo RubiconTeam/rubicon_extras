@@ -26,7 +26,7 @@ enum BumpTime {
 
 @export_range(1, 128) var dance_interval: int = 1
 
-@export_group("Animation", "dancing_")
+@export_group("Dancing", "dancing_")
 @export_custom(PROPERTY_HINT_GROUP_ENABLE, "") var dancing_should_dance: bool = true
 @export var dancing_force_dance:bool = true
 @export var dancing_animations:Array[StringName] = []:
