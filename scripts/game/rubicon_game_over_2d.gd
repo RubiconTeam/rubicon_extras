@@ -14,6 +14,7 @@ static var level_scene_redirect: String
 		notify_property_list_changed()
 @export var camera: Camera2D
 @export var bgm_loop: AudioStreamPlayer
+@export var restart_action_name: String = "ui_accept"
 
 @export_group("Animations", "animation_name_")
 @export var animation_name_start: StringName = &"start"
@@ -53,7 +54,7 @@ func _input(event: InputEvent) -> void:
 	if Engine.is_editor_hint():
 		return
 	
-	if event.is_action_pressed("ui_accept") and _can_retry:
+	if event.is_action_pressed(restart_action_name) and _can_retry:
 		animation_player.play(animation_name_finish)
 		bgm_loop.stop()
 
