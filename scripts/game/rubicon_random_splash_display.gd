@@ -37,7 +37,7 @@ func _get_property_list() -> Array[Dictionary]:
 		
 		for i: int in random_animation_count:
 			var anims_array: Array[StringName] = [&""]
-			anims_array.append_array(anim_player_list)
+			anims_array.append_array(animation_player.get_animation_list())
 			properties.append({
 				name = &"splash_animation_%s" % [i],
 				hint = PROPERTY_HINT_ENUM,

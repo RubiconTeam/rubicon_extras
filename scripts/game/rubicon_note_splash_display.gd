@@ -7,15 +7,8 @@ class_name RubiconNoteSplashDisplay
 	set(value):
 		animation_player = value
 		notify_property_list_changed()
-var splash_animation: StringName
 
-var anim_player_list:PackedStringArray:
-	get():
-		if animation_player != null:
-			var anims:PackedStringArray = []
-			anims.append_array(animation_player.get_animation_list())
-			return anims
-		return []
+@export var splash_animation: StringName
 
 var _note_handler: RubiconLevelNoteHandler:
 	set(value):
@@ -53,19 +46,14 @@ func note_changed(result: RubiconLevelNoteHitResult, has_ending_row: bool) -> vo
 func _get_splash_animation() -> StringName:
 	return splash_animation
 
-func _get_property_list() -> Array[Dictionary]:
-	var properties: Array[Dictionary] = []
-	
-	if animation_player != null and _initialize_base_property:
-		properties.append({
-			name = "splash_animation",
-			hint = PROPERTY_HINT_ENUM,
-			type = TYPE_STRING_NAME,
-			usage = PROPERTY_USAGE_DEFAULT,
-			hint_string = ",".join(anim_player_list)
-		})
-	
-	return properties
+func _validate_property(property: Dictionary) -> void:
+	if property.name == &"splash_animation":
+		if animation_player != null and _initialize_base_property:
+			property.usage  =PROPERTY_USAGE_DEFAULT
+			property.hint = PROPERTY_HINT_ENUM
+			property.hint_string = ",".join(animation_player.get_animation_list())
+			return
+		property.usage = PROPERTY_USAGE_STORAGE
 
 func _get_configuration_warnings() -> PackedStringArray:
 	var warnings: PackedStringArray = []
