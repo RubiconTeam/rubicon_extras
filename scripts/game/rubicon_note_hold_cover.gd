@@ -15,7 +15,7 @@ class_name RubiconNoteHoldCover
 		if animation_player:
 			animation_player.animation_finished.connect(_animation_finished)
 
-@export var starting_cover_animation: StringName
+@export var starting_cover_animation: StringName = &"start"
 @export var loop_cover_animation: StringName
 @export var end_cover_animation: StringName
 
@@ -39,7 +39,7 @@ func note_changed(result: RubiconLevelNoteHitResult, has_ending_row: bool) -> vo
 	if result == null or animation_player == null:
 		return
 	
-	if result.handler.get_unique_id() != _note_handler.get_unique_id() or !has_ending_row:
+	if result.handler.get_unique_id() != _note_handler.get_unique_id() or !has_ending_row or result.scoring_rating == result.Judgment.JUDGMENT_MISS:
 		return
 	
 	if result.scoring_hit == result.Hit.HIT_INCOMPLETE:
