@@ -18,6 +18,7 @@ class_name RubiconNoteHoldCover
 @export var starting_cover_animation: StringName = &"start"
 @export var loop_cover_animation: StringName
 @export var end_cover_animation: StringName
+@export var miss_cover_animation: StringName = &"miss"
 
 var _note_handler: RubiconLevelNoteHandler:
 	set(value):
@@ -39,23 +40,24 @@ func note_changed(result: RubiconLevelNoteHitResult, has_ending_row: bool) -> vo
 	if result == null or animation_player == null:
 		return
 	
-	if result.handler.get_unique_id() != _note_handler.get_unique_id() or !has_ending_row or result.scoring_rating == result.Judgment.JUDGMENT_MISS:
+	if result.handler.get_unique_id() != _note_handler.get_unique_id() or !has_ending_row:
 		return
 	
+	var cover_anim: StringName
 	if result.scoring_hit == result.Hit.HIT_INCOMPLETE:
-		var cover_start_anim: StringName = _get_starting_cover_animation()
-		if cover_start_anim.is_empty() or cover_start_anim == null:
-			return
-		animation_player.play(cover_start_anim)
-		animation_player.seek(0.0, true)
-		return
+		cover_anim = _get_starting_cover_animation()
 	
 	if result.scoring_hit == result.Hit.HIT_COMPLETE:
-		var cover_end_anim: StringName = _get_end_cover_animation()
-		if cover_end_anim.is_empty() or cover_end_anim == null:
-			return
-		animation_player.play(cover_end_anim)
-		animation_player.seek(0.0, true)
+		cover_anim = _get_end_cover_animation()
+	
+	if result.scoring_rating == result.Judgment.JUDGMENT_MISS:
+		cover_anim = _get_miss_cover_animation()
+	
+	if cover_anim.is_empty() or cover_anim == null:
+		return
+	
+	animation_player.play(cover_anim)
+	animation_player.seek(0.0, true)
 
 func _get_starting_cover_animation() -> StringName:
 	return starting_cover_animation
@@ -65,6 +67,9 @@ func _get_loop_cover_animation() -> StringName:
 
 func _get_end_cover_animation() -> StringName:
 	return end_cover_animation
+
+func _get_miss_cover_animation() -> StringName:
+	return miss_cover_animation
 
 func _validate_property(property: Dictionary) -> void:
 	if property.name.ends_with("_cover_animation"):
@@ -95,3 +100,8 @@ func _notification(what: int) -> void:
 			var parent : Node = get_parent()
 			if parent is RubiconLevelNoteHandler:
 				_note_handler = parent
+		
+		NOTIFICATION_EDITOR_PRE_SAVE:
+			animation_player.stop()
+			if animation_player.has_animation(&"RESET"):
+				animation_player.play(&"RESET")
