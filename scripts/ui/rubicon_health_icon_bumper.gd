@@ -10,11 +10,10 @@ enum BumpTime {
 
 @export var enabled: bool = true
 
-@export var rubicon_level: RubiconLevel:
+@export var level_clock: RubiconLevelClock:
 	set(value):
-		rubicon_level = value
+		level_clock = value
 		set_bump_time(bump_every)
-		
 
 @export var icon_group_first: Node2D
 @export var icon_group_second: Node2D
@@ -54,40 +53,50 @@ enum BumpTime {
 
 @export_storage var _icons_base_scale: Array[Vector2]
 
+@export_group("Advanced")
+@export var default_clock_to_unique: bool = true
+@export var unique_clock_name: StringName = &"RubiconLevelClock"
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_READY, NOTIFICATION_PARENTED:
+			if Engine.is_editor_hint() and is_inside_tree():
+				_get_default_controller()
+
 func set_bump_time(new_bump_time: BumpTime):
-	if rubicon_level == null:
+	if level_clock == null:
 		return
 	
 	match bump_every:
 		BumpTime.STEP:
-			if rubicon_level.clock.beat_change.is_connected(icon_bump):
-				rubicon_level.clock.beat_change.disconnect(icon_bump)
+			if level_clock.beat_change.is_connected(icon_bump):
+				level_clock.beat_change.disconnect(icon_bump)
 			
-			if rubicon_level.clock.measure_change.is_connected(icon_bump):
-				rubicon_level.clock.measure_change.disconnect(icon_bump)
+			if level_clock.measure_change.is_connected(icon_bump):
+				level_clock.measure_change.disconnect(icon_bump)
 			
-			if !rubicon_level.clock.step_change.is_connected(icon_bump):
-				rubicon_level.clock.step_change.connect(icon_bump)
+			if !level_clock.step_change.is_connected(icon_bump):
+				level_clock.step_change.connect(icon_bump)
 		
 		BumpTime.BEAT:
-			if rubicon_level.clock.step_change.is_connected(icon_bump):
-				rubicon_level.clock.step_change.disconnect(icon_bump)
+			if level_clock.step_change.is_connected(icon_bump):
+				level_clock.step_change.disconnect(icon_bump)
 			
-			if rubicon_level.clock.measure_change.is_connected(icon_bump):
-				rubicon_level.clock.measure_change.disconnect(icon_bump)
+			if level_clock.measure_change.is_connected(icon_bump):
+				level_clock.measure_change.disconnect(icon_bump)
 			
-			if !rubicon_level.clock.beat_change.is_connected(icon_bump):
-				rubicon_level.clock.beat_change.connect(icon_bump)
+			if !level_clock.beat_change.is_connected(icon_bump):
+				level_clock.beat_change.connect(icon_bump)
 		
 		BumpTime.MEASURE:
-			if rubicon_level.clock.step_change.is_connected(icon_bump):
-				rubicon_level.clock.step_change.disconnect(icon_bump)
+			if level_clock.step_change.is_connected(icon_bump):
+				level_clock.step_change.disconnect(icon_bump)
 			
-			if rubicon_level.clock.beat_change.is_connected(icon_bump):
-				rubicon_level.clock.beat_change.disconnect(icon_bump)
+			if level_clock.beat_change.is_connected(icon_bump):
+				level_clock.beat_change.disconnect(icon_bump)
 			
-			if !rubicon_level.clock.measure_change.is_connected(icon_bump):
-				rubicon_level.clock.measure_change.connect(icon_bump)
+			if !level_clock.measure_change.is_connected(icon_bump):
+				level_clock.measure_change.connect(icon_bump)
 
 func icon_bump(time_value: float) -> void:
 	if !enabled:
@@ -107,7 +116,7 @@ func icon_bump(time_value: float) -> void:
 var placeholder_icon_base_scale_first: Vector2 = Vector2.ONE
 var placeholder_icon_base_scale_second: Vector2 = Vector2(-1, 1)
 func _process(delta: float) -> void:
-	if !enabled or rubicon_level == null:
+	if !enabled or level_clock == null:
 		return
 	
 	#for icon in icon_groups_to_bump:
@@ -144,3 +153,10 @@ func _process(delta: float) -> void:
 		#
 	#
 	#return properties
+
+func _get_default_controller() -> void:
+	if Engine.is_editor_hint() and !level_clock and default_clock_to_unique:
+		var root: Node = get_tree().edited_scene_root
+		var unique_clock_path: String = "%%%s" % [unique_clock_name]
+		if root.has_node(unique_clock_path):
+			level_clock = root.get_node(unique_clock_path)
