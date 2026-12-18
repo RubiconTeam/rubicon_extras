@@ -40,6 +40,12 @@ func note_changed(result: RubiconLevelNoteHitResult, has_ending_row: bool) -> vo
 	if result == null or animation_player == null:
 		return
 	
+	# Prevent hold covers when scrubbing through the song for performance reasons
+	if Engine.is_editor_hint():
+		var clock_player: AnimationPlayer = _note_handler._controller._level.clock.animation_player
+		if !clock_player.is_playing():
+			return
+	
 	if result.handler.get_unique_id() != _note_handler.get_unique_id() or !has_ending_row:
 		return
 	
