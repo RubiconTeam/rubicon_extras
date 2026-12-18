@@ -36,6 +36,10 @@ class_name RubiconScoreDisplay
 		float_decimal_digits = value
 		reformat_values()
 
+@export_group("Advanced")
+@export var default_note_controller_to_unique: bool = true
+@export var unique_controller_name: StringName = &"Player"
+
 var _controller_property_list: PackedStringArray
 
 var _last_formatted_text: String:
@@ -75,6 +79,10 @@ func _get_configuration_warnings() -> PackedStringArray:
 
 func _notification(what: int) -> void:
 	match what:
+		NOTIFICATION_READY, NOTIFICATION_PARENTED:
+			if is_inside_tree():
+				_get_default_controller()
+		
 		NOTIFICATION_EDITOR_PRE_SAVE:
 			if unformatted_text == null:
 				return
@@ -86,3 +94,10 @@ func _notification(what: int) -> void:
 				return
 			
 			text = _last_formatted_text
+
+func _get_default_controller() -> void:
+	if Engine.is_editor_hint() and !level_note_controller and default_note_controller_to_unique:
+		var root: Node = get_tree().edited_scene_root
+		var unique_controller_path: String = "%%%s" % [unique_controller_name]
+		if root.has_node(unique_controller_path):
+			level_note_controller = root.get_node(unique_controller_path)

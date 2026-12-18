@@ -60,7 +60,7 @@ enum BumpTime {
 func _notification(what: int) -> void:
 	match what:
 		NOTIFICATION_READY, NOTIFICATION_PARENTED:
-			if Engine.is_editor_hint() and is_inside_tree():
+			if is_inside_tree():
 				_get_default_controller()
 
 func set_bump_time(new_bump_time: BumpTime):
