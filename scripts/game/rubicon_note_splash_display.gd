@@ -32,7 +32,7 @@ func note_changed(result: RubiconLevelNoteHitResult, has_ending_row: bool) -> vo
 	
 	# Prevent splashes when scrubbing through the song for performance reasons
 	if Engine.is_editor_hint():
-		var clock_player: AnimationPlayer = _note_handler._controller._level.clock.animation_player
+		var clock_player: AnimationPlayer = _note_handler._controller.get_level_clock().animation_player
 		if !clock_player.is_playing():
 			return
 	
