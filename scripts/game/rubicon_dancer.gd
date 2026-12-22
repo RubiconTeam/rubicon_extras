@@ -93,11 +93,11 @@ func set_dance_time(new_bump_time: BumpTime):
 			if !_level.clock.measure_change.is_connected(dance):
 				_level.clock.measure_change.connect(dance)
 
-func dance() -> void:
+func dance(time_value: int) -> void:
 	if not dancing_should_dance or dancing_animations.is_empty():
 		return
-	var cur_time: int = floorf(get_cur_time_value())
-	if cur_time % dance_interval != 0:
+	
+	if time_value % dance_interval != 0:
 		return
 
 	var anim:StringName = dancing_animations[_dance_anim_index]
@@ -123,14 +123,6 @@ func play(anim_name:StringName, warn_missing_animation:bool = false) -> void:
 	animation_player.stop()
 	animation_player.play(anim_name)
 	animation_player.seek(0.0, true)
-
-func get_cur_time_value() -> float:
-	match dance_every:
-		BumpTime.BEAT:
-			return _level.clock.time_beat
-		BumpTime.STEP:
-			return _level.clock.time_step
-	return _level.clock.time_measure
 
 func _validate_property(property: Dictionary) -> void:
 	if property.name == &"dancing_animations":
