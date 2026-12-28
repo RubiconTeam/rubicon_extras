@@ -61,7 +61,7 @@ func _notification(what: int) -> void:
 	match what:
 		NOTIFICATION_READY, NOTIFICATION_PARENTED:
 			if is_inside_tree():
-				_get_default_controller()
+				_get_default_clock()
 
 func set_bump_time(new_bump_time: BumpTime):
 	if level_clock == null:
@@ -154,7 +154,7 @@ func _process(delta: float) -> void:
 	#
 	#return properties
 
-func _get_default_controller() -> void:
+func _get_default_clock() -> void:
 	if Engine.is_editor_hint() and !level_clock and default_clock_to_unique:
 		var root: Node = get_tree().edited_scene_root
 		var unique_clock_path: String = "%%%s" % [unique_clock_name]
