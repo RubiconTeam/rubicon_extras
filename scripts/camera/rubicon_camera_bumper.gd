@@ -22,7 +22,7 @@ enum BumpTime {
 
 @export_range(1, 128) var bump_interval: int = 1
 
-@export var bump_amount: float = 0.05
+@export var bump_amount: float = 0.015
 
 @export_group("Advanced")
 @export var default_clock_to_unique: bool = true
