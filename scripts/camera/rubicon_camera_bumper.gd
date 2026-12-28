@@ -17,6 +17,9 @@ enum BumpTime {
 
 @export var bump_every: BumpTime = BumpTime.MEASURE:
 	set(value):
+		if bump_amount == value:
+			return
+		
 		bump_every = value
 		set_bump_time(value)
 
