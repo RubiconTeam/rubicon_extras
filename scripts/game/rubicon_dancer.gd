@@ -10,8 +10,18 @@ enum BumpTime {
 
 @export var _level: RubiconLevel:
 	set(value):
+		var clock_anim_player: AnimationPlayer
+		if _level:
+			clock_anim_player = _level.clock.animation_player
+			if clock_anim_player.animation_started.is_connected(song_started):
+				clock_anim_player.animation_started.disconnect(song_started)
+		
 		_level = value
 		set_dance_time(dance_every)
+		
+		if _level:
+			clock_anim_player = _level.clock.animation_player
+			clock_anim_player.animation_started.connect(song_started)
 
 @export var animation_player: AnimationPlayer:
 	set(value):
@@ -92,6 +102,10 @@ func set_dance_time(new_bump_time: BumpTime):
 			
 			if !_level.clock.measure_change.is_connected(dance):
 				_level.clock.measure_change.connect(dance)
+
+func song_started(_anim_name: StringName) -> void:
+	_dance_anim_index = 0
+	dance(0)
 
 func dance(time_value: int) -> void:
 	if not dancing_should_dance or dancing_animations.is_empty():
